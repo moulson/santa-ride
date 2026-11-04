@@ -1,0 +1,10 @@
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  server: {
+    host: "0.0.0.0",
+    port: 5173,
+    // Bind-mounted Windows folders don't deliver file events into the container.
+    watch: { usePolling: true },
+  },
+});
