@@ -1,3 +1,15 @@
 node_modules/
 dist/
 .env
+.env.*
+*.log
+.DS_Store
+
+# Source photos / authoring files for the face atlas (real people) - runtime atlas face_atlas_1024.webp is kept
+public/assets/textures/*.jpg
+public/assets/textures/*.pdn
+public/assets/textures/*.bak
+public/assets/textures/face_slot_flags.json
+# Unreferenced raw model
+public/assets/models/cyclist_raw.glb
+web_check_cyclist/

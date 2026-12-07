@@ -4,17 +4,87 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>Santa Ride</title>
+    <title>Santa’s GS</title>
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #070b26; overscroll-behavior: none; }
       #game { width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
-      #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-        background: rgba(0,0,0,.6); color: #fff; font: bold 28px sans-serif; touch-action: none; user-select: none; }
+      #start { position: fixed; inset: 0; background: radial-gradient(ellipse 120% 90% at 50% 55%, transparent 55%, rgba(0,0,10,.55) 100%); display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+        padding: calc(env(safe-area-inset-top) + 7vh) 0 calc(env(safe-area-inset-bottom) + 9vh); box-sizing: border-box;
+        color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+      #start.ready { cursor: pointer; }
+      .title { text-align: center; line-height: .86; font-weight: 900; font-style: italic; letter-spacing: -1px; text-transform: uppercase;
+        animation: titleIn .9s cubic-bezier(.2,1.4,.4,1) both; }
+      .title span { display: block; }
+      .title .t1 { font-size: min(18vw, 10vh); color: #fff; text-shadow: 0 4px 0 #c8102e, 0 8px 0 #7a0618, 0 12px 24px rgba(0,0,0,.55); }
+      .title .t2 { font-size: min(34vw, 17vh); color: #e31b3a; -webkit-text-stroke: 3px #fff; text-shadow: 0 6px 0 #5a0412, 0 12px 26px rgba(0,0,0,.6); }
+      @keyframes titleIn { from { opacity: 0; transform: translateY(-30px) scale(.85); } to { opacity: 1; transform: none; } }
+      .bottom { display: flex; flex-direction: column; align-items: center; min-height: 64px; justify-content: flex-end; }
+      #startLabel { padding: 14px 36px; border-radius: 40px; font-size: 24px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+        background: #fff; color: #c8102e; box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0; transform: translateY(16px); pointer-events: none;
+        transition: opacity .5s ease, transform .5s ease; }
+      #start.ready #startLabel { opacity: 1; transform: none; animation: pulse 1.3s ease-in-out .5s infinite; }
+      #start.failed #startLabel { opacity: 1; transform: none; background: transparent; color: #fff; box-shadow: none; }
+      @keyframes pulse { 50% { transform: scale(1.07); } }
+      #startLoading { display: flex; gap: 7px; margin-bottom: 22px; }
+      #startLoading[hidden] { display: none; }
+      #startLoading i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.7); animation: dot 1s ease-in-out infinite; }
+      #startLoading i:nth-child(2) { animation-delay: .15s; } #startLoading i:nth-child(3) { animation-delay: .3s; }
+      @keyframes dot { 50% { opacity: .2; transform: translateY(-4px); } }
+      #done { position: fixed; left: 0; right: 0; bottom: 12%; text-align: center; color: #fff; font: 700 22px system-ui, sans-serif; text-shadow: 0 2px 4px #000; pointer-events: none; }
+    #hudScore {
+  position: fixed; top: calc(env(safe-area-inset-top) + 14px); left: 0; right: 0;
+  text-align: center; pointer-events: none; z-index: 20;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 900; font-style: italic; letter-spacing: -0.5px; text-transform: uppercase;
+  font-size: min(9vw, 5.2vh); color: #fff;
+  text-shadow: 0 3px 0 #c8102e, 0 6px 0 #7a0618, 0 10px 18px rgba(0,0,0,.55);
+}
+#hudScore[hidden] { display: none; }
+
+#gameOver {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 6vh) 20px calc(env(safe-area-inset-bottom) + 8vh);
+  box-sizing: border-box;
+  background: radial-gradient(ellipse 120% 90% at 50% 55%, transparent 40%, rgba(0,0,10,.72) 100%),
+              rgba(7, 11, 38, .55);
+  color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#gameOver[hidden] { display: none; }
+#gameOver .goInner { display: flex; flex-direction: column; align-items: center; gap: 28px; width: min(92vw, 420px); }
+#gameOver .goTitle { text-align: center; line-height: .86; font-weight: 900; font-style: italic;
+  letter-spacing: -1px; text-transform: uppercase; }
+#gameOver .goTitle span { display: block; }
+#gameOver .goT1 { font-size: min(16vw, 9vh); color: #fff;
+  text-shadow: 0 4px 0 #c8102e, 0 8px 0 #7a0618, 0 12px 24px rgba(0,0,0,.55); }
+#gameOver .goT2 { font-size: min(28vw, 14vh); color: #e31b3a; -webkit-text-stroke: 3px #fff;
+  text-shadow: 0 6px 0 #5a0412, 0 12px 26px rgba(0,0,0,.6); }
+#gameOver .goStats { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+#gameOver .goRow { display: flex; justify-content: space-between; align-items: baseline;
+  padding: 12px 18px; border-radius: 16px; background: rgba(255,255,255,.12);
+  backdrop-filter: blur(6px); }
+#gameOver .goLabel { font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  font-size: 14px; opacity: .9; }
+#gameOver .goValue { font-weight: 900; font-style: italic; font-size: min(8vw, 28px);
+  text-shadow: 0 2px 0 #7a0618; }
+#gameOver .goRetry {
+  margin-top: 8px; min-width: min(78vw, 280px); min-height: 56px;
+  padding: 16px 40px; border: 0; border-radius: 40px; cursor: pointer;
+  font-size: 24px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  background: #fff; color: #c8102e; box-shadow: 0 6px 20px rgba(0,0,0,.45);
+  -webkit-tap-highlight-color: transparent;
+}
+#gameOver .goRetry:active { transform: scale(0.97); }
     </style>
   </head>
   <body>
     <canvas id="game"></canvas>
-    <div id="start">Tap to start</div>
+    <div id="start">
+      <div class="title"><span class="t1">Santa’s</span><span class="t2">GS</span></div>
+      <div class="bottom"><div id="startLoading" hidden><i></i><i></i><i></i></div><div id="startLabel">Touch to start</div></div>
+    </div>
+    <div id="done" hidden>Cutscene done</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

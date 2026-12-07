@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // Served from the root of the custom domain (public/CNAME), so no sub-path.
+  base: "/",
   server: {
     host: "0.0.0.0",
     port: 5173,
