@@ -253,12 +253,12 @@ class SnowPlugin extends MaterialPluginBase {
 
 /** Materials that carry settled snow, and how much (0..1). Anything not listed is left alone. */
 const SNOW_BY_NAME: [RegExp, number][] = [
-  [/^(gardenGrass|verge|cyVerge|hill|treeMat)$/, 0.82],
+  [/^(rdBankGrass|rdLawnGrass|gardenGrass|verge|cyVerge|hill|treeMat)$/, 0.82],
   [/^hedgeMat$/, 0.55],
   [/^(darkPantile|cySlate|porchTile|terracotta)$/, 0.9],
-  [/^(stone|stoneDark|cyWall|cyStoneLight|cyStone|ashlar|ashlarDark|houseStone|houseStoneDark|ndStone)$/, 0.75],
+  [/^(rdRubble|stone|stoneDark|cyWall|cyStoneLight|cyStone|ashlar|ashlarDark|houseStone|houseStoneDark|ndStone)$/, 0.75],
   [/^(cyHead\d|propHead)$/, 0.7],
-  [/^(settDrive|paver|cyPath|crashGravel)$/, 0.4],
+  [/^(settDrive|paver|cyPath|crashGravel|rdFlag|rdSlab|rdBlock|rdCobble|rdCoping)$/, 0.4],
   [/^(moss|mossCap)$/, 0.5],
   [/^(redBrick|whiteBrick|bedSoil)$/, 0.5],
 ];

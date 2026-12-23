@@ -10,6 +10,8 @@ import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { SceneLoader } from "@babylonjs/core/Loading/sceneLoader";
 import "@babylonjs/loaders/glTF";
 import { DRIVE } from "./config";
+import { buildRouteDetail } from "./routeDetail";
+import { applyRouteTextures, dressGarage } from "./routeMaterials";
 import { buildChurchyard, buildTerrace } from "./churchyard";
 
 function mat(scene: Scene, name: string, c: Color3, alpha = 1) {
@@ -315,7 +317,7 @@ export class Property {
     wing.position.set(0, 1.5, -2.0);
 
     toYard(garage);
-    this.garageReady = Property.loadGarageGlb(scene, garage, this).catch((e) => {
+    this.garageReady = Property.loadGarageGlb(scene, garage, this).then(() => dressGarage(scene, routeTex)).catch((e) => {
       console.error("[property] garage.glb load failed", e);
     }) as Promise<void>;
 
@@ -467,7 +469,11 @@ export class Property {
     buildChurchyard(scene, this.root, yardMats);
     buildTerrace(scene, this.root, yardMats);
 
+    buildRouteDetail({ scene, root: this.root, grade: driveGrade, driveZc: DRIVE_ZC, garageY });
+
     this.mergeStaticMeshes(scene);
+    // pass 3: procedural stone / gravel / sett / flagstone textures with world-projected UVs
+    const routeTex = applyRouteTextures(scene);
   }
 
   /**
@@ -479,9 +485,10 @@ export class Property {
     const groups = new Map<number, Mesh[]>();
     for (const m of this.root.getChildMeshes(false)) {
       if (!(m instanceof Mesh) || !m.isEnabled() || !m.material || m.getTotalVertices() === 0) continue;
-      const list = groups.get(m.material.uniqueId) ?? [];
+      const key = m.material.uniqueId * 1000 + (m.isVerticesDataPresent("uv") ? 1 : 0) + (m.isVerticesDataPresent("normal") ? 2 : 0) + (m.isVerticesDataPresent("color") ? 4 : 0) + (m.isVerticesDataPresent("tangent") ? 8 : 0);
+      const list = groups.get(key) ?? [];
       list.push(m);
-      groups.set(m.material.uniqueId, list);
+      groups.set(key, list);
     }
     for (const list of groups.values()) {
       if (list.length < 2) continue;
